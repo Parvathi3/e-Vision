@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-Waste Management</title>
+<link rel="stylesheet" href="assets.css">
+</head>
+<body>
+<header class="header">
+  <div class="container inner">
+    <div class="brand">E‑Waste Management</div>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">Menu</button>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="effects.html">Harmful Effects</a>
+      <a href="centers.html">Recycling Centers</a>
+      <a href="services.html">Services</a>
+      <a href="awareness.html">Awareness</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <section class="hero bg-ewaste">
+    <div>
+      <div class="card">
+        <h2>Manage e‑waste safely — reduce • reuse • recycle</h2>
+        <p class="small muted">A professional demo web project built with HTML, CSS and JavaScript. Learn about hazards, find centers, and request pickup/drop services — all data stored locally.</p>
+        <div class="controls" style="margin-top:1rem;">
+          <a class="btn" href="effects.html">Learn Harmful Effects</a>
+          <a class="btn secondary" href="centers.html">Locate Centers</a>
+         <!-- <a class="btn ghost" href="services.html">Request Service</a>-->
+          <a class="btn" href="awareness.html">Awareness</a>
+        </div>
+      </div>
+      <div style="margin-top:1rem" class="card">
+        <h3>Quick facts</h3>
+        <ul class="kv">
+          <li>Global e‑waste reached 53.6 million metric tonnes in 2019.</li>
+          <li>Improper disposal releases heavy metals and persistent chemicals.</li>
+          <li>Recycling conserves raw materials and reduces pollution.</li>
+        </ul>
+      </div>
+      <div style="margin-top:1rem" class="card">
+        <h3>Analytics</h3>
+        <div id="stats" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+          <div class="card" style="box-shadow:var(--shadow-sm)">
+            <div class="small muted">Total Requests</div>
+            <div id="statTotal" style="font-size:1.8rem;font-weight:800">0</div>
+          </div>
+          <div class="card" style="box-shadow:var(--shadow-sm)">
+            <div class="small muted">Pending</div>
+            <div id="statPending" class="badge warn" style="font-size:1.2rem">0</div>
+          </div>
+          <div class="card" style="box-shadow:var(--shadow-sm)">
+            <div class="small muted">Acknowledged</div>
+            <div id="statSolved" class="badge success" style="font-size:1.2rem">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="card">
+      <h4>Need help?</h4>
+      <p class="small">Use the <strong>Recycling Centers</strong> page to search by city, or request a pickup via the <strong>Services</strong> page.</p>
+      <div style="margin-top:1rem">
+        <a class="btn" href="services.html">Request Pickup</a>
+       <!--<a class="btn secondary" href="admin.html">Admin</a>-->
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container small">E‑Waste Management • 2025</div>
+</footer>
+
+<!-- Modal -->
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" style="display:none">
+  <div class="modal card" role="document" aria-labelledby="modalTitle">
+    <button id="modalClose" style="float:right;border:none;background:none;font-weight:700">✕</button>
+    <h4 id="modalTitle"></h4>
+    <p id="modalMsg"></p>
+    <div class="actions">
+      <button id="modalOk" class="btn">OK</button>
+    </div>
+  </div>
+</div>
+<script src="assets.js"></script>
+<script>
+(function(){
+  function renderStats(){
+    const s = app.getRequestStats();
+    const elT = document.getElementById('statTotal');
+    const elP = document.getElementById('statPending');
+    const elS = document.getElementById('statSolved');
+    if(elT) elT.textContent = s.total;
+    if(elP) elP.textContent = s.pending;
+    if(elS) elS.textContent = s.solved;
+  }
+  window.addEventListener('storage', (e)=>{ if(e.key==='ewm_requests') renderStats(); });
+  window.addEventListener('DOMContentLoaded', renderStats);
+})();
+</script>
+</body>
+</html>

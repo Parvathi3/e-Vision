@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Services</title><link rel="stylesheet" href="assets.css"></head><body>
+<header class="header"><div class="container inner"><div class="brand">E‑Waste Management</div><button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">Menu</button><nav class="nav"><a href="index.html">Home</a><a href="effects.html">Harmful Effects</a><a href="centers.html">Recycling Centers</a><a href="services.html">Services</a><a href="awareness.html">Awareness</a><a href="admin.html">Admin</a></nav></div></header>
+<main class="container">
+  <section class="card">
+    <div class="section-title"><h2>Pickup / Drop‑off Request</h2><div class="kv">All data is stored locally on Admin's device.</div></div>
+    <form id="reqForm" class="form-grid" onsubmit="return false;" style="margin-top:1rem">
+      <label>Full Name<input name="name" required></label>
+      <label>Phone<input name="phone" required pattern='[0-9+\-() ]{7,20}'></label>
+      <label>Email<input name="email" type="email"></label>
+      <label>Method<select name="method" required><option value="">Select...</option><option>Pickup</option><option>Drop-off</option></select></label>
+      <label>Category<select name="category" required><option value="">Select...</option><option>Phone</option><option>Laptop</option><option>Battery</option><option>Appliance</option><option>Other</option></select></label>
+      <label>Quantity<input name="quantity" type="number" min="1" value="1" required></label>
+      <label>Preferred Date<input name="date" type="date" required></label>
+      <label class="col-2">Address<textarea name="address" rows="3" required></textarea></label>
+      <div class="col-2" style="display:flex;justify-content:flex-end;gap:.5rem"><button class="btn" id="submitReq">Submit Request</button><button class="btn ghost" id="resetReq" type="reset">Reset</button></div>
+    </form>
+    <p class="small muted" id="reqMsg"></p>
+  </section>
+</main>
+<footer class="footer"><div class="container small">E‑Waste Management • 2025</div></footer>
+
+<!-- modal reused from index -->
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" style="display:none">
+  <div class="modal card" role="document" aria-labelledby="modalTitle">
+    <button id="modalClose" style="float:right;border:none;background:none;font-weight:700">✕</button>
+    <h4 id="modalTitle"></h4>
+    <p id="modalMsg"></p>
+    <div class="actions">
+      <button id="modalOk" class="btn">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets.js"></script>
+<script>
+(function(){
+  const form = document.getElementById('reqForm');
+  const submit = document.getElementById('submitReq');
+  const msg = document.getElementById('reqMsg');
+  // ensure date min = today
+  const dateInput = form.querySelector('input[name="date"]');
+  dateInput.min = new Date().toISOString().slice(0,10);
+
+  submit.addEventListener('click', ()=>{
+    const fd = new FormData(form);
+    const data = Object.fromEntries(fd.entries());
+    // simple validation
+    const required = ['name','phone','method','category','quantity','date','address'];
+    for(const k of required){ if(!data[k] || String(data[k]).trim()===''){ msg.textContent = 'Please fill all required fields.'; return; } }
+    data.quantity = Number(data.quantity);
+    data.submittedAt = new Date().toISOString();
+    // save to localStorage under 'ewm_requests'
+    const list = app.store.get('ewm_requests', []);
+    list.push(data);
+    app.store.set('ewm_requests', list);
+    msg.textContent = '';
+    app.showModal('Request Submitted', 'Your pickup/drop-off request will be acknowledged Soon.');
+    form.reset();
+  });
+})();
+</script>
+</body></html>

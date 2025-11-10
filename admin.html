@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin</title>
+  <link rel="stylesheet" href="assets.css">
+  <style>
+    /* Scoped tweaks for Admin UI */
+    .admin-controls{display:flex;gap:.5rem;flex-wrap:wrap}
+    .admin-bar{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:.5rem 0}
+    .admin-bar .search{flex:1 1 240px}
+    .admin-bar .search input{width:100%}
+    #tableWrap{margin-top:1rem}
+    .table-scroll{width:100%;overflow:auto;border:1px solid #e5e7eb;border-radius:8px}
+    .table{width:100%;border-collapse:separate;border-spacing:0;min-width:900px}
+    .table thead th{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e7eb;text-align:left;padding:.6rem .8rem}
+    .table tbody td{border-top:1px solid #f0f2f5;padding:.6rem .8rem;vertical-align:top}
+    .table tbody tr:hover{background:#fafbfc}
+    .badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.75rem}
+    .badge.pending{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+    .badge.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+    .ack-btn[disabled]{opacity:.5;cursor:not-allowed}
+  </style>
+</head>
+<body>
+  <!-- 🔒 Login Box -->
+  <div id="loginBox" style="display:flex;justify-content:center;align-items:center;height:100vh;background:#f4f8fb">
+    <div style="background:white;padding:30px;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.2);text-align:center;width:320px">
+      <h2>🔒 Admin Login</h2>
+      <input type="text" id="username" placeholder="Username" 
+             style="padding:10px;width:90%;margin:8px 0;border:1px solid #ccc;border-radius:5px">
+      <input type="password" id="password" placeholder="Password" 
+             style="padding:10px;width:90%;margin:8px 0;border:1px solid #ccc;border-radius:5px">
+      <button onclick="checkPassword()" 
+              style="background:#0073e6;color:white;padding:10px 20px;border:none;border-radius:5px;cursor:pointer;width:100%">Login</button>
+      <div style="margin-top:8px;text-align:right"><a href="#" id="forgotLink" class="small" style="color:#0073e6;text-decoration:none">Forgot password?</a></div>
+      <p id="msg" style="color:red;margin-top:10px"></p>
+    </div>
+  </div>
+
+  <!-- 🔑 Actual Admin Content (hidden at first) -->
+  <div id="adminContent" style="display:none">
+    <header class="header">
+      <div class="container inner">
+        <div class="brand">E-Waste Management</div>
+        <nav class="nav">
+          <a href="index.html">Home</a>
+          <a href="effects.html">Harmful Effects</a>
+          <a href="centers.html">Recycling Centers</a>
+          <a href="services.html">Services</a>
+          <a href="awareness.html">Awareness</a>
+          <a href="admin.html">Admin</a>
+        </nav>
+        <button id ="logoutBtn" class="btn secondary"
+        style="margin-left:1rem">Logout</button>
+      </div>
+    </header>
+<div class="admin-bar">
+  <div class="search"><input type="text" id="searchInput" placeholder="Search requests..." style="padding:8px;border:1px solid #ccc;border-radius:5px"></div>
+  <div class="admin-controls">
+    <button id="exportBtn" class="btn">Export CSV</button>
+    <button id="clearBtn" class="btn ghost">Clear All</button>
+    <button id="seedBtn" class="btn secondary">Seed Sample Data</button>
+  </div>
+</div>
+    <main class="container">
+      <section class="card">
+        <div class="section-title"><h2>Admin — Local Requests</h2></div>
+        <p class="small muted">This admin panel reads requests stored in your browser (localStorage). 
+          You can export them as CSV for offline review.</p>
+        <div style="margin-top:1rem" id="tableWrap"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container small">E-Waste Management • 2025</div>
+    </footer>
+
+    <!-- modal -->
+    <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" style="display:none">
+      <div class="modal card" role="document" aria-labelledby="modalTitle">
+        <button id="modalClose" 
+                style="float:right;border:none;background:none;font-weight:700">✕</button>
+        <h4 id="modalTitle"></h4>
+        <p id="modalMsg"></p>
+        <div class="actions">
+          <button id="modalOk" class="btn">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- your existing admin JS -->
+  <script src="assets.js"></script>
+  <script>
+    //Logout function
+    document.getElementById("logoutBtn").addEventListener("click",()=>{
+      document.getElementById("adminContent").style.display = "none";
+      document.getElementById("loginBox").style.display = "flex";
+      document.getElementById("password").value="";
+      document.getElementById("msg").innerText="";
+    });
+    // Credentials helpers (stored locally for demo)
+    function getCreds(){
+      const c = app.store.get('ewm_admin_creds', null);
+      if(c && c.username && c.password){ return c }
+      const def = { username:'admin', password:'admin123' };
+      app.store.set('ewm_admin_creds', def);
+      return def;
+    }
+    function setCreds(u,p){ app.store.set('ewm_admin_creds', { username:u, password:p }) }
+
+    // Password check
+    function checkPassword() {
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value;
+      const { username, password } = getCreds();
+      if (u === username && p === password) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("adminContent").style.display = "block";
+        document.getElementById("msg").innerText = "";
+      } else {
+        document.getElementById("msg").innerText = "❌ Wrong username or password!";
+      }
+    }
+
+    // Forgot password link
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const link = document.getElementById('forgotLink');
+      if(link){
+        link.addEventListener('click', (e)=>{
+          e.preventDefault();
+          const u = prompt('Enter your username to reset password:','admin');
+          if(!u) return;
+          const creds = getCreds();
+          if(u !== creds.username){ alert('Username not found.'); return; }
+          const p = prompt('Enter a new password:','');
+          if(!p){ alert('Password not changed.'); return; }
+          setCreds(u, p);
+          alert('Password updated. You can login now.');
+        });
+      }
+    });
+
+    // Keep your admin table logic intact
+    (function()
+     {
+       function load(){ return app.store.get('ewm_requests', []) }
+       function save(v){ app.store.set('ewm_requests', v) }
+       const wrap = document.getElementById('tableWrap');
+      function render(){
+      const list = load();
+       const searchVal = document.getElementById('searchInput')?.value.toLowerCase() || "";
+       document.getElementById('searchInput').addEventListener('input',render);
+       let filtered = list;
+       if(searchVal)
+       {
+         filtered = list.filter(r =>
+         Object.values(r).some(val => String(val).toLowerCase().includes(searchVal))
+         );
+        }
+
+       if(!filtered.length)
+       { 
+         wrap.innerHTML = '<p class="muted">No matching requests found.</p>'; 
+         return; 
+        }
+
+        const headers = ['name','phone','email','method','category','quantity','date','address','submittedAt','status','actions'];
+        let html = '<div class="table-scroll"><table class="table"><thead><tr>' + headers.map(h=>'<th>'+h+'</th>').join('') + '</tr></thead><tbody>';
+       html += filtered.map(r=>{
+         const status = r.status || 'Pending';
+         const disabled = status === 'Acknowledged' ? 'disabled' : '';
+         const badge = status === 'Acknowledged' ? '<span class="badge ok">Acknowledged</span>' : '<span class="badge pending">Pending</span>';
+         const btn = '<button class="btn ack-btn" data-key="'+(r.submittedAt||'')+'" data-phone="'+(r.phone||'')+'" data-name="'+(r.name||'')+'" '+disabled+'>Acknowledge</button>';
+         const cells = ['name','phone','email','method','category','quantity','date','address','submittedAt']
+           .map(h=>'<td>'+ (r[h]||'') +'</td>')
+           .join('');
+         return '<tr>'+ cells + '<td>'+badge+'</td><td>'+btn+'</td></tr>';
+       }).join('');
+       html += '</tbody></table></div>';
+       wrap.innerHTML = html;
+
+       // hook up acknowledge buttons
+       Array.from(wrap.querySelectorAll('.ack-btn')).forEach(btn=>{
+         btn.addEventListener('click', ()=>{
+           const key = btn.getAttribute('data-key');
+           const listAll = load();
+           const idx = listAll.findIndex(x => x.submittedAt === key);
+           if(idx === -1){ 
+             app.showModal('Not found','Could not find this request in storage.'); 
+             return; 
+           }
+           
+           // Update status first
+           listAll[idx].status = 'Acknowledged';
+           listAll[idx].acknowledgedAt = new Date().toISOString();
+           save(listAll);
+           
+           // Prepare message content
+           const name = listAll[idx].name || 'Customer';
+           const date = listAll[idx].date || 'the scheduled date';
+           const method = (listAll[idx].method || 'pickup').toLowerCase();
+           const category = listAll[idx].category || 'items';
+           const quantity = listAll[idx].quantity || 1;
+           
+           const messageText = `Hello ${name},\n\nYour e-waste ${method} request has been acknowledged and our person will reach you soon .\n\nDetails:\n- Category: ${category}\n- Quantity: ${quantity}\n- Scheduled Date: ${date}\n\nThank you for choosing responsible e-waste disposal!`;
+           const encodedMsg = encodeURIComponent(messageText);
+           
+           // Get and validate phone number
+           let rawPhone = String(listAll[idx].phone || '').trim();
+           
+           if(!rawPhone){
+             const entered = window.prompt('Phone number is missing. Enter phone number with country code (e.g., +919012345678 or 919012345678):', '');
+             if(!entered || !entered.trim()){
+               render();
+               app.showModal('Acknowledged','Status updated to Acknowledged. Phone number is required to send WhatsApp notification.');
+               return;
+             }
+             rawPhone = entered.trim();
+             listAll[idx].phone = rawPhone;
+             save(listAll);
+           }
+           
+           // Normalize phone number: remove all non-digits, but keep + if at start
+           let waNum = rawPhone.replace(/[^\d+]/g, '');
+           // Remove + if present, WhatsApp API doesn't need it
+           if(waNum.startsWith('+')) waNum = waNum.substring(1);
+           // Remove any remaining + signs
+           waNum = waNum.replace(/\+/g, '');
+           
+           // Validate phone number length (minimum 10 digits for most countries)
+           if(waNum.length < 10){
+             const enteredFull = window.prompt(`Phone number "${waNum}" seems incomplete (${waNum.length} digits). Enter full number with country code (digits only, e.g., 919012345678):`, waNum);
+             if(!enteredFull || !enteredFull.trim()){
+               render();
+               app.showModal('Acknowledged','Status updated to Acknowledged. Valid phone number required for WhatsApp.');
+               return;
+             }
+             waNum = enteredFull.replace(/[^\d]/g, '');
+             if(waNum.length < 10){
+               render();
+               app.showModal('Acknowledged','Status updated to Acknowledged. Phone number is still too short.');
+               return;
+             }
+             listAll[idx].phone = waNum;
+             save(listAll);
+           }
+           
+           // Re-render table to show updated status
+           render();
+           
+           // Open WhatsApp
+           try {
+             const waUrl = `https://wa.me/${waNum}?text=${encodedMsg}`;
+             window.open(waUrl, '_blank');
+             app.showModal('Acknowledged',`Status updated and WhatsApp opened for ${name} (${waNum}).`);
+           } catch(err){
+             app.showModal('Acknowledged',`Status updated. Error opening WhatsApp: ${err.message}`);
+           }
+         });
+       });
+      }
+      document.getElementById('exportBtn').addEventListener('click', ()=>
+      {
+       const list = load();
+        if(!list.length){ app.showModal('No data','There are no requests to export.'); return; }
+        const headers = ['name','phone','email','method','category','quantity','date','address','submittedAt'];
+        app.exportCsv('ew_requests.csv', headers, list);
+        app.showModal('Exported','CSV exported successfully.');
+      });
+      document.getElementById('clearBtn').addEventListener('click', ()=>
+      {
+        app.showModal('Confirm','Clear all requests stored locally?', 'Yes, clear', ()=>{ save([]); render(); });
+      });
+      document.getElementById('seedBtn').addEventListener('click', ()=>{
+        const sample = [{
+          name:'Test User',
+          phone:'+91-90000-0000',
+          email:'test@example.com',
+          method:'Pickup',
+          category:'Laptop',
+          quantity:2,
+          date:new Date().toISOString().slice(0,10),
+          address:'Sample address',
+          submittedAt:new Date().toISOString()
+        }];
+        app.store.set('ewm_requests', sample); 
+        render(); 
+        app.showModal('Seeded','Sample request data added.');
+      });
+      render();
+    })();
+    
+</script>  
+</body>
+</html>

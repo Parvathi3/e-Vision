@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Awareness</title><link rel="stylesheet" href="assets.css"></head><body>
+<header class="header"><div class="container inner"><div class="brand">E‑Waste Management</div><button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">Menu</button><nav class="nav"><a href="index.html">Home</a><a href="effects.html">Harmful Effects</a><a href="centers.html">Recycling Centers</a><a href="services.html">Services</a><a href="awareness.html">Awareness</a><a href="admin.html">Admin</a></nav></div></header>
+<main class="container">
+  <section class="card">
+    <div class="section-title"><h2>Awareness & Participation</h2><div class="kv">Take a small step — encourage responsible disposal.</div></div>
+    <p class="small muted">Share these best practices and pledge to recycle devices you no longer need.</p>
+    <div style="margin-top:1rem" class="grid">
+      <div class="card">
+        <h3>Best Practices</h3>
+        <ul class="kv">
+          <li>Back up and securely wipe personal data before disposal.</li>
+          <li>Remove batteries and recycle them separately where possible.</li>
+          <li>Donate working devices to reuse programs.</li>
+          <li>Avoid informal burning or dumping.</li>
+        </ul>
+        <div style="margin-top:1rem"><button class="btn" id="pledgeBtn">Take the Pledge</button> <button class="btn ghost" id="copyMsg">Copy Share Message</button></div>
+        <p id="awMsg" class="small muted" style="margin-top:.6rem"></p>
+      </div>
+      <div class="card">
+        <h3>Community Initiatives</h3>
+        <p class="kv">Host a local collection drive, partner with schools, or coordinate with municipal bodies to create regular e‑waste pickup days.</p>
+        <p class="small muted">Use the Services page to register a pickup for a community collection.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="container small">E‑Waste Management • 2025</div></footer>
+
+<!-- modal -->
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" style="display:none">
+  <div class="modal card" role="document" aria-labelledby="modalTitle">
+    <button id="modalClose" style="float:right;border:none;background:none;font-weight:700">✕</button>
+    <h4 id="modalTitle"></h4>
+    <p id="modalMsg"></p>
+    <div class="actions">
+      <button id="modalOk" class="btn">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets.js"></script>
+<script>
+(function(){
+  const pledgeBtn = document.getElementById('pledgeBtn');
+  const awMsg = document.getElementById('awMsg');
+  function load(){ return app.store.get('ewm_pledges',0) }
+  function save(n){ app.store.set('ewm_pledges', n) }
+  pledgeBtn.addEventListener('click', ()=>{
+    let n = load(); n += 1; save(n);
+    app.showModal('Thank you!', 'Pledge saved locally. Total pledges on this device: '+n);
+    awMsg.textContent = 'You and '+(n-1)+' other local users have pledged (stored in this browser).';
+  });
+  document.getElementById('copyMsg').addEventListener('click', ()=>{
+    const txt = 'I pledge to recycle my e‑waste safely. Reduce • Reuse • Recycle.';
+    navigator.clipboard?.writeText(txt).then(()=>{ awMsg.textContent = 'Message copied to clipboard.' }).catch(()=>{ awMsg.textContent = 'Copy unavailable. Select and copy manually.' });
+  });
+})();
+</script>
+</body></html>

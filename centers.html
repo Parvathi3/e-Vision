@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recycling Centers</title><link rel="stylesheet" href="assets.css"></head><body>
+<header class="header"><div class="container inner"><div class="brand">E‑Waste Management</div><button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">Menu</button><nav class="nav"><a href="index.html">Home</a><a href="effects.html">Harmful Effects</a><a href="centers.html">Recycling Centers</a><a href="services.html">Services</a><a href="awareness.html">Awareness</a><a href="admin.html">Admin</a></nav></div></header>
+<main class="container">
+  <section class="card">
+    <div class="section-title"><h2>Recycling Centers</h2><div><input id="q" placeholder="Search by city, name or item" style="padding:.5rem;border-radius:8px;border:1px solid #e6eef0"/><button id="btnSearch" class="btn" style="margin-left:.5rem">Search</button></div></div>
+    <p class="small muted">This demo contains seeded centers. Use the search field to filter results.</p>
+    <div id="centersList" class="list-cards" style="margin-top:1rem"></div>
+    <div style="margin-top:1rem"><a class="btn ghost" href="index.html">Back to Home</a></div>
+  </section>
+</main>
+<footer class="footer"><div class="container small">E‑Waste Management • 2025</div></footer>
+<script src="assets.js"></script>
+<script>
+(function(){
+  const centers = [
+    {id:'rc1',name:'INFRO E-Wave',city:'Bengaluru',address:'Anisha Homes, No-G1, Ground Floor, 1st C Cross, Kaggadasapura, C V Raman Nagar',accepted:['Phones','Laptops','Batteries'],contact:'+91-99026 73693'},
+    {id:'rc2',name:'Ewaste Hub',city:'Bengaluru',address:'No 3, Oppo Hombegowda Ground, Bus Stop, 191/42, 10th Cross, Lakkasandra Extension, Wilson Garden',accepted:['Monitors','Batteries','Appliances'],contact:'+91-80000-0002'},
+    {id:'rc3',name:'Farm house',city:'Bengaluru',address:'Patandur agrahara main road,ITPL Back gate 4 Near ITPL 4th Gate back Said, Whitefield',accepted:['Phones','Tablets','Chargers'],contact:'+91-80000-0003'},
+    {id:'rc4',name:'E Hasiru E Waste Recycling Company',city:'Bengaluru',address:'No 168/B, 7th Main Rd, Yeshwanthpur Suburb II Stage, Yesvanpur Surburb, Peenya',accepted:['Laptops','Printers'],contact:'+91-80000-0004'},
+    {id:'rc5',name:'Zolopik E-Waste Recycling Industry',city:'Bengaluru',address:'Zolopik 7, A- 1, off Whitefield Main Road, Kadugodi Colony',accepted:['Laptops','Printers'],contact:'+91- 97434 40440'}
+  
+  ];
+  function render(list){
+    const wrap = document.getElementById('centersList');
+    if(!list.length){ wrap.innerHTML='<p class="muted">No centers found.</p>'; return }
+    wrap.innerHTML = list.map(c=>`<div class="card"><h3>${c.name}</h3><p class="small"><strong>${c.city}</strong> — ${c.address}</p><p><strong>Accepts:</strong> ${c.accepted.join(', ')}</p><p class="small">Contact: ${c.contact}</p><div style="margin-top:.6rem"><a class="btn secondary" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+' '+c.address)}" target="_blank">Open in Maps</a> <button class="btn ghost" onclick="app_showContact('${c.contact}')">Contact</button></div></div>`).join('');
+  }
+  function filter(q){ q = (q||'').toLowerCase().trim(); return centers.filter(c=> c.name.toLowerCase().includes(q)||c.city.toLowerCase().includes(q)||c.accepted.join(',').toLowerCase().includes(q)) }
+  document.getElementById('btnSearch').addEventListener('click', ()=> render(filter(document.getElementById('q').value)));
+  render(centers);
+  window.app_showContact = function(phone){ app.showModal('Contact', 'Call the center at: '+phone); }
+})();
+</script>
+</body></html>
